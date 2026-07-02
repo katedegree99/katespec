@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* dark: を prefers-color-scheme ではなく .dark クラス戦略に切り替える */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+/* ページ全体の地。既定ライト、.dark でダーク */
+body {
+  background-color: #f4f4f5; /* zinc-100 */
+  color: #18181b; /* zinc-900 */
+}
+
+.dark body {
+  background-color: #09090b; /* zinc-950 */
+  color: #fafafa; /* zinc-50 */
+}
+
+/* スクロールバーは非表示（スクロール自体は可能なまま） */
+* {
+  scrollbar-width: none; /* Firefox */
+}
+*::-webkit-scrollbar {
+  display: none; /* WebKit (Chrome / Safari / Edge) */
+}

@@ -1,0 +1,365 @@
+{
+  "$ref": "#/definitions/Schema",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "katespec スキーマの正。スキーマは JSON で書き、このファイルで検証する。このファイルを直接メンテすること。",
+  "definitions": {
+    "Application": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "handlers": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/RequestService"
+              },
+              {
+                "$ref": "#/definitions/CronService"
+              },
+              {
+                "$ref": "#/definitions/MessageService"
+              },
+              {
+                "$ref": "#/definitions/IntervalService"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "name",
+        "summary",
+        "handlers"
+      ],
+      "type": "object"
+    },
+    "CronService": {
+      "additionalProperties": false,
+      "properties": {
+        "cron": {
+          "type": "string"
+        },
+        "driveType": {
+          "const": "cron",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "driveType",
+        "title",
+        "summary",
+        "cron"
+      ],
+      "type": "object"
+    },
+    "GoType": {
+      "enum": [
+        "bool",
+        "string",
+        "int",
+        "int8",
+        "int16",
+        "int32",
+        "int64",
+        "uint",
+        "uint8",
+        "uint16",
+        "uint32",
+        "uint64",
+        "uintptr",
+        "byte",
+        "rune",
+        "float32",
+        "float64",
+        "complex64",
+        "complex128",
+        "time",
+        "any"
+      ],
+      "type": "string"
+    },
+    "IntervalService": {
+      "additionalProperties": false,
+      "properties": {
+        "driveType": {
+          "const": "interval",
+          "type": "string"
+        },
+        "intervalMs": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "driveType",
+        "title",
+        "summary",
+        "intervalMs"
+      ],
+      "type": "object"
+    },
+    "MessageService": {
+      "additionalProperties": false,
+      "properties": {
+        "driveType": {
+          "const": "message",
+          "type": "string"
+        },
+        "message": {
+          "$ref": "#/definitions/Shape"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "transport": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "driveType",
+        "transport",
+        "title",
+        "summary",
+        "message"
+      ],
+      "type": "object"
+    },
+    "RequestService": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "apiStyle": {
+              "const": "rest",
+              "type": "string"
+            },
+            "driveType": {
+              "const": "request",
+              "type": "string"
+            },
+            "headers": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "method": {
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "HEAD",
+                "OPTIONS"
+              ],
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "request": {
+              "$ref": "#/definitions/Shape"
+            },
+            "response": {
+              "additionalProperties": {
+                "$ref": "#/definitions/Shape"
+              },
+              "type": "object"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "driveType",
+            "apiStyle",
+            "title",
+            "summary",
+            "path",
+            "method"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "apiStyle": {
+              "const": "graphql",
+              "type": "string"
+            },
+            "document": {
+              "anyOf": [
+                { "type": "string", "minLength": 1 },
+                {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "minItems": 1,
+                  "contains": { "type": "string", "minLength": 1 }
+                }
+              ]
+            },
+            "driveType": {
+              "const": "request",
+              "type": "string"
+            },
+            "operation": {
+              "enum": [
+                "query",
+                "mutation",
+                "subscription"
+              ],
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "driveType",
+            "apiStyle",
+            "title",
+            "summary",
+            "operation",
+            "document"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "apiStyle": {
+              "const": "grpc",
+              "type": "string"
+            },
+            "driveType": {
+              "const": "request",
+              "type": "string"
+            },
+            "request": {
+              "$ref": "#/definitions/Shape"
+            },
+            "response": {
+              "additionalProperties": {
+                "$ref": "#/definitions/Shape"
+              },
+              "type": "object"
+            },
+            "rpc": {
+              "type": "string"
+            },
+            "service": {
+              "type": "string"
+            },
+            "streaming": {
+              "enum": [
+                "unary",
+                "server",
+                "client",
+                "bidi"
+              ],
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "driveType",
+            "apiStyle",
+            "title",
+            "summary",
+            "service",
+            "rpc"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Schema": {
+      "additionalProperties": false,
+      "properties": {
+        "applications": {
+          "items": {
+            "$ref": "#/definitions/Application"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "applications"
+      ],
+      "type": "object"
+    },
+    "Shape": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/GoType"
+        },
+        {
+          "$ref": "#/definitions/ShapeObject"
+        },
+        {
+          "$ref": "#/definitions/ShapeArray"
+        }
+      ]
+    },
+    "ShapeArray": {
+      "items": {
+        "$ref": "#/definitions/Shape"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "ShapeObject": {
+      "additionalProperties": {
+        "$ref": "#/definitions/Shape"
+      },
+      "type": "object"
+    }
+  }
+}

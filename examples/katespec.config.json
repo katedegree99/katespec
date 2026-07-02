@@ -1,0 +1,5 @@
+{
+  "user_service": "./user_service.json",
+  "order_service": "./order_service.json",
+  "broken": "./broken.json"
+}

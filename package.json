@@ -1,0 +1,62 @@
+{
+  "name": "katespec",
+  "version": "0.1.0",
+  "description": "JSON schema-as-data spec: validate with JSON Schema, browse with a hot-reloading viewer.",
+  "type": "module",
+  "license": "MIT",
+  "author": "katedegree99",
+  "homepage": "https://github.com/katedegree99/katespec#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/katedegree99/katespec.git"
+  },
+  "bugs": {
+    "url": "https://github.com/katedegree99/katespec/issues"
+  },
+  "bin": {
+    "katespec": "bin/katespec.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "viewer",
+    "schema.schema.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "serve": "node bin/katespec.mjs",
+    "serve:example": "node bin/katespec.mjs examples/katespec.config.json",
+    "validate": "node bin/validate.mjs",
+    "validate:example": "node bin/validate.mjs examples/sample.json",
+    "typecheck": "tsc -p viewer/tsconfig.json"
+  },
+  "keywords": [
+    "schema",
+    "json-schema",
+    "validation",
+    "docs",
+    "react",
+    "vite"
+  ],
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.1",
+    "@vitejs/plugin-react": "^6.0.3",
+    "ajv": "^8.20.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "tailwindcss": "^4.3.1",
+    "vite": "^8.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^6.0.3"
+  }
+}

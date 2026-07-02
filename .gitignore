@@ -1,0 +1,4 @@
+node_modules/
+examples/docs/
+*.log
+.DS_Store

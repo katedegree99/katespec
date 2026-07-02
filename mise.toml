@@ -1,0 +1,8 @@
+# katespec dev toolchain (managed by mise)
+# 公開用 npm ライブラリ。実行時ランタイムは Node（CLI は tsx で .ts を直接ロード）。
+# latest/lts は解決時点で変わる＝非再現的。具体バージョンへ固定する。
+# bun / go は現状の doc 生成には不要なため未使用（必要になれば下を有効化して固定）。
+[tools]
+node = "24.16"
+# bun = "1.2.x"
+# go  = "1.24.x"

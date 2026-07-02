@@ -1,0 +1,94 @@
+{
+  "title": "user-service",
+  "summary": "ユーザーの登録・認証・プロフィール管理を担うサービス。REST/GraphQL の公開 API、ユーザーイベントの消費、定期クリーンアップを持つ。",
+  "applications": [
+    {
+      "name": "user-api",
+      "summary": "ユーザーの登録・取得・更新を行う REST / GraphQL API。",
+      "handlers": {
+        "signup": {
+          "driveType": "request",
+          "apiStyle": "rest",
+          "title": "ユーザー登録",
+          "summary": "メール・パスワードでアカウントを作成する。",
+          "path": "/v1/users",
+          "method": "POST",
+          "request": { "email": "string", "password": "string", "name": "string" },
+          "response": {
+            "201": { "user_id": "int64", "created_at": "time" },
+            "409": { "message": "string" }
+          }
+        },
+        "get_user": {
+          "driveType": "request",
+          "apiStyle": "rest",
+          "title": "ユーザー取得",
+          "summary": "user_id 指定でユーザーを返す。",
+          "path": "/v1/users/{user_id}",
+          "method": "GET",
+          "response": {
+            "200": { "user_id": "int64", "name": "string", "email": "string", "created_at": "time" },
+            "404": { "message": "string" }
+          }
+        },
+        "update_user": {
+          "driveType": "request",
+          "apiStyle": "rest",
+          "title": "プロフィール更新",
+          "summary": "表示名・アバターを更新する。",
+          "path": "/v1/users/{user_id}",
+          "method": "PATCH",
+          "request": { "name": "string", "avatar_url": "string" },
+          "response": {
+            "200": { "user_id": "int64", "updated_at": "time" }
+          }
+        },
+        "me": {
+          "driveType": "request",
+          "apiStyle": "graphql",
+          "title": "自分の情報取得",
+          "summary": "認証済みアカウントの情報を取得する。",
+          "operation": "query",
+          "document": [
+            "query Me {",
+            "  me {",
+            "    id",
+            "    name",
+            "    email",
+            "  }",
+            "}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "user-event-worker",
+      "summary": "user-event トピックを消費し、周辺データ（検索インデックス等）を更新する consumer。",
+      "handlers": {
+        "consume_user_event": {
+          "driveType": "message",
+          "transport": "kafka",
+          "title": "ユーザーイベント消費",
+          "summary": "作成・更新・削除イベントを消費して反映する。",
+          "message": {
+            "user_id": "int64",
+            "event": "string",
+            "occurred_at": "time"
+          }
+        }
+      }
+    },
+    {
+      "name": "user-batch",
+      "summary": "ユーザー関連の定期処理。",
+      "handlers": {
+        "purge_unverified": {
+          "driveType": "cron",
+          "title": "未認証ユーザー削除",
+          "summary": "毎日 3 時に、期限切れの未認証アカウントを削除する。",
+          "cron": "0 3 * * *"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "title": "order-service",
+  "summary": "注文の作成・参照と、決済・在庫など他サービスとの連携を担うサービス。REST API、決済 gRPC、注文イベントの消費、整合の定期突合を持つ。",
+  "applications": [
+    {
+      "name": "order-api",
+      "summary": "注文の作成・取得・一覧を行う REST API。",
+      "handlers": {
+        "create_order": {
+          "driveType": "request",
+          "apiStyle": "rest",
+          "title": "注文作成",
+          "summary": "カート内容から注文を作成する。",
+          "path": "/v1/orders",
+          "method": "POST",
+          "request": {
+            "account_id": "int64",
+            "items": [{ "sku": "string", "qty": "int64" }],
+            "coupon": "string"
+          },
+          "response": {
+            "201": { "order_id": "int64", "status": "string", "total": "int64" },
+            "400": { "message": "string", "fields": ["string"] }
+          }
+        },
+        "get_order": {
+          "driveType": "request",
+          "apiStyle": "rest",
+          "title": "注文取得",
+          "summary": "order_id 指定で注文を返す。",
+          "path": "/v1/orders/{order_id}",
+          "method": "GET",
+          "response": {
+            "200": {
+              "order_id": "int64",
+              "status": "string",
+              "total": "int64",
+              "items": [{ "sku": "string", "qty": "int64", "price": "int64" }]
+            },
+            "404": { "message": "string" }
+          }
+        },
+        "list_orders": {
+          "driveType": "request",
+          "apiStyle": "rest",
+          "title": "注文一覧",
+          "summary": "アカウントの注文を一覧する。",
+          "path": "/v1/orders",
+          "method": "GET",
+          "response": {
+            "200": [{ "order_id": "int64", "status": "string", "total": "int64", "created_at": "time" }]
+          }
+        }
+      }
+    },
+    {
+      "name": "payment-gateway",
+      "summary": "決済プロバイダへ課金する gRPC。",
+      "handlers": {
+        "charge": {
+          "driveType": "request",
+          "apiStyle": "grpc",
+          "title": "課金実行",
+          "summary": "注文に対して決済を実行する。",
+          "service": "commerce.payment.v1.PaymentService",
+          "rpc": "Charge",
+          "streaming": "unary",
+          "request": {
+            "order_id": "int64",
+            "amount": "int64",
+            "currency": "string",
+            "idempotency_key": "string"
+          },
+          "response": {
+            "0": { "payment_id": "string", "status": "string" }
+          }
+        }
+      }
+    },
+    {
+      "name": "order-event-worker",
+      "summary": "order-created イベントを消費し、通知・在庫引当をトリガーする consumer。",
+      "handlers": {
+        "consume_order_created": {
+          "driveType": "message",
+          "transport": "sqs",
+          "title": "注文作成イベント消費",
+          "summary": "注文作成を受けて後続処理を起動する。",
+          "message": {
+            "order_id": "int64",
+            "account_id": "int64",
+            "total": "int64",
+            "created_at": "time"
+          }
+        }
+      }
+    },
+    {
+      "name": "order-reconciler",
+      "summary": "注文と決済の整合を定期的に突き合わせる。",
+      "handlers": {
+        "reconcile_payments": {
+          "driveType": "interval",
+          "title": "決済整合チェック",
+          "summary": "300 秒ごとに未確定の決済を突合・是正する。",
+          "intervalMs": 300000
+        }
+      }
+    }
+  ]
+}

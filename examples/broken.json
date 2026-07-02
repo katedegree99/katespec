@@ -1,0 +1,30 @@
+{
+  "title": "broken-example",
+  "summary": "わざと書き方を間違えた確認用スキーマ。検証エラーの見え方を確認できる。",
+  "applications": [
+    {
+      "name": "broken-api",
+      "summary": "",
+      "handlers": {
+        "get-user": {
+          "driveType": "request",
+          "apiStyle": "rest",
+          "title": "ユーザー取得(idにハイフン・method欠落)",
+          "summary": "id にハイフンが使えず、method も必須。",
+          "path": "/v1/users/{id}"
+        },
+        "run_cleanup": {
+          "driveType": "cron",
+          "title": "クリーンアップ(cron式欠落)",
+          "summary": "cron フィールドが必須。"
+        },
+        "poll_status": {
+          "driveType": "interval",
+          "title": "ステータス監視(intervalMsが文字列)",
+          "summary": "intervalMs は数値でなければならない。",
+          "intervalMs": "5000"
+        }
+      }
+    }
+  ]
+}
